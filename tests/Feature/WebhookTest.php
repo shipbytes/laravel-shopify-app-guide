@@ -69,10 +69,10 @@ class WebhookTest extends TestCase
 
     public function test_a_repeated_delivery_is_acknowledged_without_being_handled_twice(): void
     {
-        $this->deliver('/api/webhooks', 'app/uninstalled', [], 'same-id')->assertNoContent();
+        $this->deliver('/api/webhooks', 'app/uninstalled', ['domain' => 'test-shop.myshopify.com'], 'same-id')->assertNoContent();
         $this->shop->forceFill(['access_token' => 'shpat_new'])->save();
 
-        $this->deliver('/api/webhooks', 'app/uninstalled', [], 'same-id')->assertNoContent();
+        $this->deliver('/api/webhooks', 'app/uninstalled', ['domain' => 'test-shop.myshopify.com'], 'same-id')->assertNoContent();
 
         $this->assertSame('shpat_new', $this->shop->fresh()->access_token);
     }

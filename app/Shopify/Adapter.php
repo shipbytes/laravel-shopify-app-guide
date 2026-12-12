@@ -18,16 +18,18 @@ final class Adapter
      * the query string, and the unmodified body. Verification depends on the exact bytes
      * Shopify sent, so nothing is filtered or re-encoded here.
      *
-     * One wrinkle: Laravel keeps every header as a list of values, and the package
-     * expects one string per header. Join repeated values the way HTTP itself does.
+     * Laravel keeps every header as a list of values; the package (>= 1.1.1) takes them
+     * as-is, using a single-value list as that string. Pass $request->headers->all()
+     * unchanged — don't take the first value or join them, or a request that sends a
+     * header such as Authorization more than once would be accepted when it should fail.
      *
-     * @return array{method: string, headers: array<string, string>, url: string, body: string}
+     * @return array{method: string, headers: array<string, list<string>>, url: string, body: string}
      */
     public static function req(Request $request): array
     {
         return [
             'method' => $request->method(),
-            'headers' => array_map(fn (array $values) => implode(', ', $values), $request->headers->all()),
+            'headers' => $request->headers->all(),
             'url' => $request->fullUrl(),
             'body' => $request->getContent(),
         ];
